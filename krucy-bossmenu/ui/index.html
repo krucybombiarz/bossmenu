@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boss Menu</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="boss-menu" class="menu-container">
+        <div class="menu-header">
+            <h2 id="menu-title">BOSS MENU</h2>
+            <div class="money-display">
+                <i class="fas fa-money-bill"></i>
+                <span id="society-money">$0</span>
+            </div>
+            <button class="close-btn" onclick="closeMenu()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="menu-content">
+            <div id="main-section" class="menu-section">
+                <div class="menu-grid" id="menu-grid"></div>
+            </div>
+            
+            <div id="employees-section" class="menu-section" style="display: none;">
+                <button class="back-btn" onclick="showSection('main')">
+                    <i class="fas fa-arrow-left"></i> Powrót
+                </button>
+                
+                <div class="hire-section">
+                    <h3 data-i18n="hire_title">Zatrudnij pracownika</h3>
+                    <div class="hire-form">
+                        <input type="text" id="hire-ssn" data-i18n-placeholder="hire_ssn_placeholder" placeholder="Wpisz SSN gracza">
+                        <div class="custom-select-wrapper">
+                            <select id="hire-grade-select" class="custom-select"></select>
+                        </div>
+                        <button class="action-btn" onclick="hireBySSN()" data-i18n="hire_button">Zatrudnij</button>
+                    </div>
+                </div>
+                
+                <h3 data-i18n="employees_list">Lista pracowników</h3>
+                <div class="employees-list" id="employees-list"></div>
+            </div>
+            
+            <div id="ranks-section" class="menu-section" style="display: none;">
+                <button class="back-btn" onclick="showSection('main')">
+                    <i class="fas fa-arrow-left"></i> Powrót
+                </button>
+                <h3 data-i18n="ranks_title">Zarządzanie stopniami</h3>
+                <div class="ranks-grid" id="ranks-list"></div>
+            </div>
+            
+            <div id="money-section" class="menu-section" style="display: none;">
+                <button class="back-btn" onclick="showSection('main')">
+                    <i class="fas fa-arrow-left"></i> Powrót
+                </button>
+                <h3 data-i18n="money_title">Zarządzanie finansami</h3>
+                <div class="money-actions">
+                    <div class="money-card">
+                        <i class="fas fa-arrow-down"></i>
+                        <h4 data-i18n="deposit">Wpłać do kasy</h4>
+                        <input type="number" id="deposit-amount" data-i18n-placeholder="amount" placeholder="Kwota" min="1">
+                        <input type="text" id="deposit-reason" data-i18n-placeholder="reason" placeholder="Powód">
+                        <button onclick="depositMoney()" data-i18n="deposit_button">
+                            <i class="fas fa-arrow-down"></i> Wpłać
+                        </button>
+                    </div>
+                    <div class="money-card">
+                        <i class="fas fa-arrow-up"></i>
+                        <h4 data-i18n="withdraw">Wypłać z kasy</h4>
+                        <input type="number" id="withdraw-amount" data-i18n-placeholder="amount" placeholder="Kwota" min="1">
+                        <input type="text" id="withdraw-reason" data-i18n-placeholder="reason" placeholder="Powód">
+                        <button onclick="withdrawMoney()" data-i18n="withdraw_button">
+                            <i class="fas fa-arrow-up"></i> Wypłać
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="logs-section" class="menu-section" style="display: none;">
+                <button class="back-btn" onclick="showSection('main')">
+                    <i class="fas fa-arrow-left"></i> Powrót
+                </button>
+                <h3 data-i18n="logs_title">Historia transakcji</h3>
+                <div class="logs-container">
+                    <table class="logs-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="date">Data</th>
+                                <th data-i18n="player">Gracz</th>
+                                <th data-i18n="action">Akcja</th>
+                                <th data-i18n="amount_col">Kwota</th>
+                                <th data-i18n="reason_col">Powód</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-body"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="transfer-section" class="menu-section" style="display: none;">
+                <button class="back-btn" onclick="showSection('main')">
+                    <i class="fas fa-arrow-left"></i> Powrót
+                </button>
+                <h3 data-i18n="transfer_title">Przelew do innej firmy</h3>
+                <div class="transfer-form">
+                    <select id="target-society">
+                        <option value="" data-i18n="select_society">Wybierz firmę...</option>
+                    </select>
+                    <input type="number" id="transfer-amount" data-i18n-placeholder="transfer_amount" placeholder="Kwota" min="1">
+                    <input type="text" id="transfer-reason" data-i18n-placeholder="transfer_reason" placeholder="Powód przelewu">
+                    <button onclick="sendTransfer()" data-i18n="transfer_button">Wykonaj Przelew</button>
+                </div>
+            </div>
+            
+            <div id="emergency-section" class="menu-section" style="display: none;">
+                <button class="back-btn" onclick="showSection('main')">
+                    <i class="fas fa-arrow-left"></i> Powrót
+                </button>
+                <h3 data-i18n="emergency_title">Zarządzanie kodem zagrożenia</h3>
+                <div class="emergency-container">
+                    <div class="current-emergency">
+                        <h4 data-i18n="current_code">Aktualny kod:</h4>
+                        <div id="current-emergency-display" class="emergency-badge"></div>
+                    </div>
+                    <div class="emergency-buttons">
+                        <h4 data-i18n="change_code">Zmień kod na:</h4>
+                        <div class="emergency-grid" id="emergency-buttons-container"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="bodycam-section" class="menu-section" style="display: none;">
+                <button class="back-btn" onclick="showSection('main'); stopWatching()">
+                    <i class="fas fa-arrow-left"></i> Powrót
+                </button>
+                <h3 data-i18n="bodycam_title">Podgląd Bodycam</h3>
+                
+                <div class="bodycam-container">
+                    <div class="bodycam-header">
+                        <h4 data-i18n="bodycam_active">Aktywne transmisje</h4>
+                        <button class="action-btn" onclick="refreshBodycams()">
+                            <i class="fas fa-sync-alt"></i> Odśwież
+                        </button>
+                    </div>
+                    
+                    <div class="bodycam-list" id="bodycam-list">
+                        <div class="bodycam-empty" data-i18n="bodycam_no_active">Brak aktywnych transmisji</div>
+                    </div>
+                    
+                    <div id="watching-panel" class="watching-panel" style="display: none;">
+                        <div class="watching-header">
+                            <span>📹 <span data-i18n="bodycam_watching">Podglądasz:</span> <span id="watching-player-name"></span></span>
+                            <button class="danger-btn" onclick="stopWatching()">
+                                <i class="fas fa-stop"></i> <span data-i18n="bodycam_stop_watching">Zakończ podgląd</span>
+                            </button>
+                        </div>
+                        <div id="watching-stats" class="watching-stats"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="bonus-panel" class="modal-panel" style="display: none;">
+            <div class="modal-overlay" onclick="hideBonusPanel()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4><span data-i18n="bonus_title">Daj premię dla:</span> <span id="bonus-employee-name"></span></h4>
+                    <button class="close-modal" onclick="hideBonusPanel()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <input type="number" id="bonus-amount" data-i18n-placeholder="bonus_placeholder" placeholder="Kwota premii" min="1">
+                    <button class="action-btn" onclick="giveBonus()" data-i18n="bonus_button">Wypłać premię</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="confirm-fire-panel" class="modal-panel" style="display: none;">
+            <div class="modal-overlay" onclick="hideConfirmFirePanel()"></div>
+            <div class="modal-content confirm-modal">
+                <div class="modal-header">
+                    <h4 data-i18n="confirm_fire_title">Potwierdź zwolnienie</h4>
+                    <button class="close-modal" onclick="hideConfirmFirePanel()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <p id="confirm-fire-message">Czy na pewno chcesz zwolnić tego pracownika?</p>
+                    <div class="confirm-actions">
+                        <button class="cancel-btn" onclick="hideConfirmFirePanel()" data-i18n="cancel">Anuluj</button>
+                        <button class="danger-btn" onclick="confirmFireEmployee()" data-i18n="confirm">Zwolnij</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="confirm-emergency-panel" class="modal-panel" style="display: none;">
+            <div class="modal-overlay" onclick="hideConfirmEmergencyPanel()"></div>
+            <div class="modal-content confirm-modal">
+                <div class="modal-header">
+                    <h4 data-i18n="confirm_emergency_title">Potwierdź zmianę kodu</h4>
+                    <button class="close-modal" onclick="hideConfirmEmergencyPanel()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <p id="confirm-emergency-message">Czy na pewno chcesz zmienić kod zagrożenia?</p>
+                    <div class="confirm-actions">
+                        <button class="cancel-btn" onclick="hideConfirmEmergencyPanel()" data-i18n="cancel">Anuluj</button>
+                        <button class="action-btn" onclick="confirmEmergencyChange()" data-i18n="confirm">Zmień</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="notification" class="notification"></div>
+    </div>
+    
+    <div id="bodycam-watching-ui" class="bodycam-watching-ui" style="display: none;">
+        <div class="bodycam-header-bar">
+            <div class="bodycam-recording">
+                <span class="recording-dot"></span>
+                <span>NA ŻYWO</span>
+            </div>
+            <div class="bodycam-player-info">
+                <span id="bodycam-player-name-ui"></span>
+            </div>
+            <button class="bodycam-exit-btn" onclick="stopBodycamWatching()">
+                <i class="fas fa-times"></i> ZAKOŃCZ
+            </button>
+        </div>
+        <div class="bodycam-stats-panel">
+            <div class="bodycam-stat">
+                <i class="fas fa-heart"></i>
+                <span id="bodycam-health">100%</span>
+            </div>
+            <div class="bodycam-stat">
+                <i class="fas fa-shield-alt"></i>
+                <span id="bodycam-armor">0%</span>
+            </div>
+            <div class="bodycam-stat">
+                <i class="fas fa-crosshairs"></i>
+                <span id="bodycam-weapon">Brak</span>
+            </div>
+            <div class="bodycam-stat">
+                <i class="fas fa-map-marker-alt"></i>
+                <span id="bodycam-location">Nieznana</span>
+            </div>
+        </div>
+        <div class="bodycam-hint">
+            Naciśnij <span class="key-hint">ESC</span> lub <span class="key-hint">BACKSPACE</span> aby zakończyć
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
